@@ -340,6 +340,11 @@ data class QuickIngestRequest(
     val city: String,
     val state: String,
     val sourceName: String = "Manual Quick Ingest",
+    val sessionName: String = "2026–27 Jan",
+    val additionalPhones: List<String> = emptyList(),
+    val additionalEmails: List<String> = emptyList(),
+    val assignedCounsellorId: String? = null,
+    val assignedCounsellorName: String? = null,
     val category: LeadCategory = LeadCategory.WARM,
 )
 

@@ -358,89 +358,121 @@ fun MasterAssignerScreen(
                                     SpringCard(
                                         onClick = { viewModel.toggleLeadSelection(s.id) },
                                         borderColor = if (isSelected) CrmColors.Primary else CrmColors.Border,
-                                        containerColor = if (isSelected) CrmColors.PrimaryContainer.copy(alpha = 0.4f) else CrmColors.Surface,
-                                        contentPadding = 12.dp,
+                                        containerColor = if (isSelected) CrmColors.PrimaryContainer.copy(alpha = 0.35f) else CrmColors.Surface,
+                                        contentPadding = 14.dp,
                                     ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            verticalAlignment = Alignment.Top,
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = if (isSelected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                                                contentDescription = if (isSelected) "Selected" else "Not selected",
-                                                tint = if (isSelected) CrmColors.Primary else CrmColors.BorderStrong,
-                                                modifier = Modifier
-                                                    .padding(top = 2.dp)
-                                                    .size(22.dp),
-                                            )
-                                            Column(
-                                                modifier = Modifier.weight(1f),
-                                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            // Row 1: Checkbox + Student Name + Category
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
                                             ) {
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                                    verticalAlignment = Alignment.CenterVertically,
+                                                Icon(
+                                                    imageVector = if (isSelected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                                                    contentDescription = if (isSelected) "Selected" else "Not selected",
+                                                    tint = if (isSelected) CrmColors.Primary else CrmColors.BorderStrong,
+                                                    modifier = Modifier.size(22.dp),
+                                                )
+                                                Column(
+                                                    modifier = Modifier.weight(1f),
+                                                    verticalArrangement = Arrangement.spacedBy(2.dp),
                                                 ) {
                                                     Text(
                                                         text = s.studentName,
-                                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                                        style = MaterialTheme.typography.titleSmall,
                                                         color = CrmColors.TextPrimary,
                                                         maxLines = 1,
                                                         overflow = TextOverflow.Ellipsis,
-                                                        modifier = Modifier.weight(1f),
                                                     )
-                                                    Spacer(modifier = Modifier.width(6.dp))
-                                                    StatusBadge(
-                                                        label = s.category.displayName,
-                                                        tone = when (s.category) {
-                                                            LeadCategory.SUPER_HOT -> SemanticTone.DANGER
-                                                            LeadCategory.HOT -> SemanticTone.WARNING
-                                                            LeadCategory.WARM -> SemanticTone.INFO
-                                                            LeadCategory.COLD -> SemanticTone.NEUTRAL
-                                                        },
+                                                    Text(
+                                                        text = "${s.leadNumber} • ${s.courseName}",
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = CrmColors.TextSecondary,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
                                                     )
                                                 }
+                                                StatusBadge(
+                                                    label = s.category.displayName,
+                                                    tone = when (s.category) {
+                                                        LeadCategory.SUPER_HOT -> SemanticTone.DANGER
+                                                        LeadCategory.HOT -> SemanticTone.WARNING
+                                                        LeadCategory.WARM -> SemanticTone.INFO
+                                                        LeadCategory.COLD -> SemanticTone.NEUTRAL
+                                                    },
+                                                )
+                                            }
+
+                                            // University / Stage line
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(start = 32.dp),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
                                                 Text(
-                                                    text = "${s.leadNumber} • ${s.courseName} • ${s.universityName}",
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = CrmColors.TextSecondary,
+                                                    text = "${s.universityName} • ${s.sourceName}",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = CrmColors.TextTertiary,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f),
                                                 )
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                                Text(
+                                                    text = "${s.dailyAttempts}/${s.totalAttempts} att.",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = CrmColors.TextSecondary,
+                                                    maxLines = 1,
+                                                    softWrap = false,
+                                                )
+                                            }
+
+                                            HorizontalDivider(color = CrmColors.BorderSubtle)
+
+                                            // Row 3: Assignee Badge + Crisp non-wrapping Assign/Reassign button
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
                                                 Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                                    modifier = Modifier.weight(1f),
                                                     verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                                                 ) {
-                                                    Row(
-                                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                                        verticalAlignment = Alignment.CenterVertically,
-                                                    ) {
-                                                        StatusBadge(
-                                                            label = if (isUnassigned) "UNASSIGNED" else s.assignedCounsellorName.orEmpty(),
-                                                            tone = if (isUnassigned) SemanticTone.WARNING else SemanticTone.SUCCESS,
-                                                            showDot = true,
-                                                        )
+                                                    StatusBadge(
+                                                        label = if (isUnassigned) "UNASSIGNED" else s.assignedCounsellorName.orEmpty(),
+                                                        tone = if (isUnassigned) SemanticTone.WARNING else SemanticTone.SUCCESS,
+                                                        showDot = true,
+                                                    )
+                                                    if (!s.assignedTeamName.isNullOrBlank() && !isUnassigned) {
                                                         Text(
-                                                            text = "${s.sourceName} • ${s.dailyAttempts}/${s.totalAttempts} att.",
+                                                            text = s.assignedTeamName.orEmpty(),
                                                             style = MaterialTheme.typography.labelSmall,
                                                             color = CrmColors.TextTertiary,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis,
                                                         )
                                                     }
-                                                    Surface(
-                                                        shape = RoundedCornerShape(8.dp),
-                                                        color = CrmColors.PrimaryContainer,
-                                                        modifier = Modifier.springPress(onClick = { singleAssignLead = dto }),
-                                                    ) {
-                                                        Text(
-                                                            text = if (isUnassigned) "Assign" else "Reassign",
-                                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                                            color = CrmColors.Primary,
-                                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                                        )
-                                                    }
+                                                }
+                                                Spacer(modifier = Modifier.width(10.dp))
+                                                Surface(
+                                                    shape = RoundedCornerShape(10.dp),
+                                                    color = if (isUnassigned) CrmColors.Primary else CrmColors.PrimaryContainer,
+                                                    border = if (isUnassigned) null else BorderStroke(1.dp, CrmColors.PrimaryBorder),
+                                                    modifier = Modifier.springPress(onClick = { singleAssignLead = dto }),
+                                                ) {
+                                                    Text(
+                                                        text = if (isUnassigned) "Assign" else "Reassign",
+                                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                                        color = if (isUnassigned) CrmColors.OnPrimary else CrmColors.Primary,
+                                                        maxLines = 1,
+                                                        softWrap = false,
+                                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                                                    )
                                                 }
                                             }
                                         }

@@ -179,7 +179,7 @@ fun LeadsListScreen(
                 shape = RoundedCornerShape(18.dp),
                 elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
                 modifier = Modifier
-                    .padding(bottom = 84.dp)
+                    .padding(bottom = 94.dp)
                     .springPress(onClick = { showQuickIngest = true }),
             ) {
                 Row(
@@ -355,43 +355,35 @@ fun LeadsListScreen(
                     )
                 }
 
-                // Result count + Role/Ops quick bar
+                // Compact single-line result count + Escalations shortcut (Assigner icon is in TopBar)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "${leads.size} lead(s) • Tap stage chips to cycle + / − / Any",
+                        text = "${leads.size} lead(s) • Tap chips for + / − / Any",
                         style = MaterialTheme.typography.labelSmall,
                         color = CrmColors.TextTertiary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
                     )
                     if (role?.canViewEscalations == true) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Surface(
-                                shape = RoundedCornerShape(999.dp),
-                                color = CrmColors.PrimaryContainer,
-                                modifier = Modifier.springPress(onClick = onOpenMasterAssigner),
-                            ) {
-                                Text(
-                                    text = "Assigner",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                    color = CrmColors.Primary,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                )
-                            }
-                            Surface(
-                                shape = RoundedCornerShape(999.dp),
-                                color = CrmColors.DangerContainer,
-                                modifier = Modifier.springPress(onClick = onOpenEscalations),
-                            ) {
-                                Text(
-                                    text = "Escalations",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                    color = CrmColors.DangerText,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                )
-                            }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = CrmColors.DangerContainer,
+                            modifier = Modifier.springPress(onClick = onOpenEscalations),
+                        ) {
+                            Text(
+                                text = "Escalations",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = CrmColors.DangerText,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            )
                         }
                     }
                 }
@@ -468,9 +460,16 @@ fun LeadsListScreen(
     }
 
     if (showQuickIngest) {
+        val activeUsers by viewModel.users.collectAsState()
         QuickIngestSheet(
             onDismiss = { showQuickIngest = false },
             isSubmitting = isBusy,
+            role = role,
+            existingLeads = leads,
+            availableSources = availableSources,
+            availableUniversities = availableUniversities,
+            availableCourses = availableCourses,
+            counsellors = activeUsers.filter { it.isActive },
             onSubmit = { req ->
                 viewModel.ingestLead(req) {
                     showQuickIngest = false
