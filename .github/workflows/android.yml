@@ -31,10 +31,22 @@ jobs:
           gradle-version: "8.10.2"
 
       - name: Run unit tests
-        run: gradle :app:testDebugUnitTest --stacktrace
+        run: |
+          set -o pipefail
+          gradle :app:testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee gradle-test.log
 
       - name: Build debug APK
-        run: gradle :app:assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          gradle :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee gradle-build.log
+
+      - name: Emit compiler diagnostics on failure
+        if: failure()
+        run: |
+          cat gradle-test.log gradle-build.log 2>/dev/null | grep -E "^(e: |FAILURE:|Caused by:|> Task .* FAILED)" | head -n 60 | while IFS= read -r line; do
+            echo "::error::${line}"
+          done
+          tail -n 30 gradle-test.log gradle-build.log 2>/dev/null || true
 
       - name: Prepare APK filename
         run: cp app/build/outputs/apk/debug/app-debug.apk university-crm-debug.apk
