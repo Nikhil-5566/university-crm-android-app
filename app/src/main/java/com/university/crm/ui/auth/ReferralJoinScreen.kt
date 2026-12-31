@@ -95,7 +95,7 @@ fun ReferralJoinScreen(
                 if (submitted) {
                     SpringCard(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = CrmShapes.ExtraLarge,
+                        shape = CrmShapes.extraLarge,
                         contentPadding = CrmSpacing.xxl,
                     ) {
                         Column(
@@ -188,7 +188,7 @@ fun ReferralJoinScreen(
                         StaggeredSpringItem(index = 1) {
                             SpringCard(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = CrmShapes.ExtraLarge,
+                                shape = CrmShapes.extraLarge,
                                 contentPadding = CrmSpacing.xl,
                             ) {
                                 Row(
@@ -214,7 +214,7 @@ fun ReferralJoinScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     placeholder = { Text("REF-UNIV0001") },
                                     singleLine = true,
-                                    shape = CrmShapes.Medium,
+                                    shape = CrmShapes.medium,
                                     colors = authFieldColors(),
                                 )
 
@@ -238,7 +238,7 @@ fun ReferralJoinScreen(
                                         )
                                     },
                                     singleLine = true,
-                                    shape = CrmShapes.Medium,
+                                    shape = CrmShapes.medium,
                                     colors = authFieldColors(),
                                 )
 
@@ -255,7 +255,7 @@ fun ReferralJoinScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     placeholder = { Text("Full Name") },
                                     singleLine = true,
-                                    shape = CrmShapes.Medium,
+                                    shape = CrmShapes.medium,
                                     colors = authFieldColors(),
                                 )
 
@@ -272,7 +272,7 @@ fun ReferralJoinScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     placeholder = { Text("contact@partner.edu") },
                                     singleLine = true,
-                                    shape = CrmShapes.Medium,
+                                    shape = CrmShapes.medium,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                                     colors = authFieldColors(),
                                 )
@@ -290,7 +290,7 @@ fun ReferralJoinScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     placeholder = { Text("+91 98765 43210") },
                                     singleLine = true,
-                                    shape = CrmShapes.Medium,
+                                    shape = CrmShapes.medium,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                                     colors = authFieldColors(),
                                 )
@@ -309,7 +309,7 @@ fun ReferralJoinScreen(
                                     placeholder = { Text("Expected team size, target programs...") },
                                     minLines = 2,
                                     maxLines = 4,
-                                    shape = CrmShapes.Medium,
+                                    shape = CrmShapes.medium,
                                     colors = authFieldColors(),
                                 )
 
@@ -318,9 +318,9 @@ fun ReferralJoinScreen(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(top = CrmSpacing.md)
-                                            .clip(CrmShapes.Medium)
+                                            .clip(CrmShapes.medium)
                                             .background(CrmColors.DangerSurface)
-                                            .border(1.dp, CrmColors.DangerBorder, CrmShapes.Medium)
+                                            .border(1.dp, CrmColors.DangerBorder, CrmShapes.medium)
                                             .padding(CrmSpacing.md),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {

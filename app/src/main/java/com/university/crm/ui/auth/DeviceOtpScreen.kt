@@ -173,7 +173,7 @@ fun DeviceOtpScreen(
             StaggeredSpringItem(index = 2) {
                 SpringCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = CrmShapes.ExtraLarge,
+                    shape = CrmShapes.extraLarge,
                     contentPadding = CrmSpacing.xl,
                 ) {
                     Text(
@@ -222,9 +222,9 @@ fun DeviceOtpScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = CrmSpacing.md)
-                                .clip(CrmShapes.Medium)
+                                .clip(CrmShapes.medium)
                                 .background(CrmColors.DangerSurface)
-                                .border(1.dp, CrmColors.DangerBorder, CrmShapes.Medium)
+                                .border(1.dp, CrmColors.DangerBorder, CrmShapes.medium)
                                 .padding(CrmSpacing.md),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -249,9 +249,9 @@ fun DeviceOtpScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(CrmShapes.Medium)
+                            .clip(CrmShapes.medium)
                             .background(CrmColors.SurfaceSubtle)
-                            .border(1.dp, CrmColors.Border, CrmShapes.Medium)
+                            .border(1.dp, CrmColors.Border, CrmShapes.medium)
                             .padding(horizontal = CrmSpacing.md, vertical = CrmSpacing.sm),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,

@@ -178,7 +178,7 @@ fun LoginScreen(
             StaggeredSpringItem(index = 1) {
                 SpringCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = CrmShapes.ExtraLarge,
+                    shape = CrmShapes.extraLarge,
                     contentPadding = CrmSpacing.xl,
                 ) {
                     Row(
@@ -239,7 +239,7 @@ fun LoginScreen(
                             )
                         },
                         singleLine = true,
-                        shape = CrmShapes.Medium,
+                        shape = CrmShapes.medium,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Email,
                             imeAction = ImeAction.Next,
@@ -287,7 +287,7 @@ fun LoginScreen(
                             PasswordVisualTransformation()
                         },
                         singleLine = true,
-                        shape = CrmShapes.Medium,
+                        shape = CrmShapes.medium,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Password,
                             imeAction = ImeAction.Done,
@@ -315,9 +315,9 @@ fun LoginScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = CrmSpacing.md)
-                                .clip(CrmShapes.Medium)
+                                .clip(CrmShapes.medium)
                                 .background(CrmColors.DangerSurface)
-                                .border(1.dp, CrmColors.DangerBorder, CrmShapes.Medium)
+                                .border(1.dp, CrmColors.DangerBorder, CrmShapes.medium)
                                 .padding(CrmSpacing.md),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {

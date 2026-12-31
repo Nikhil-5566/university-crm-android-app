@@ -413,9 +413,9 @@ internal fun QuickActionTile(
 
     Column(
         modifier = modifier
-            .clip(CrmShapes.Large)
+            .clip(CrmShapes.large)
             .background(CrmColors.Surface)
-            .border(1.dp, CrmColors.Border, CrmShapes.Large)
+            .border(1.dp, CrmColors.Border, CrmShapes.large)
             .springPress(onClick = onClick)
             .padding(vertical = CrmSpacing.md, horizontal = CrmSpacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally,

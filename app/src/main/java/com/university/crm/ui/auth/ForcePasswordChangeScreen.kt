@@ -135,7 +135,7 @@ fun ForcePasswordChangeScreen(
             StaggeredSpringItem(index = 2) {
                 SpringCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = CrmShapes.ExtraLarge,
+                    shape = CrmShapes.extraLarge,
                     contentPadding = CrmSpacing.xl,
                 ) {
                     Text(
@@ -151,7 +151,7 @@ fun ForcePasswordChangeScreen(
                         placeholder = { Text("Minimum 8 characters", color = CrmColors.TextMuted) },
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true,
-                        shape = CrmShapes.Medium,
+                        shape = CrmShapes.medium,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         colors = authFieldColors(),
                     )
@@ -171,7 +171,7 @@ fun ForcePasswordChangeScreen(
                         placeholder = { Text("Re-enter new password", color = CrmColors.TextMuted) },
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true,
-                        shape = CrmShapes.Medium,
+                        shape = CrmShapes.medium,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         colors = authFieldColors(),
                     )
@@ -181,9 +181,9 @@ fun ForcePasswordChangeScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(CrmShapes.Medium)
+                            .clip(CrmShapes.medium)
                             .background(CrmColors.SurfaceSubtle)
-                            .border(1.dp, CrmColors.Border, CrmShapes.Medium)
+                            .border(1.dp, CrmColors.Border, CrmShapes.medium)
                             .padding(CrmSpacing.md),
                     ) {
                         PasswordRuleRow("At least 8 characters", hasLength)
@@ -200,9 +200,9 @@ fun ForcePasswordChangeScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = CrmSpacing.md)
-                                .clip(CrmShapes.Medium)
+                                .clip(CrmShapes.medium)
                                 .background(CrmColors.DangerSurface)
-                                .border(1.dp, CrmColors.DangerBorder, CrmShapes.Medium)
+                                .border(1.dp, CrmColors.DangerBorder, CrmShapes.medium)
                                 .padding(CrmSpacing.md),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {

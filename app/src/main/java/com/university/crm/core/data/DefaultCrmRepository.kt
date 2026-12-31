@@ -239,21 +239,24 @@ class DefaultCrmRepository(
             return LoginOutcome.Error("Please enter both email and password.", "INVALID_INPUT")
         }
 
-        if (_useLiveApi.value && apiService != null) {
-            val remote = runCatching {
-                apiService.login(LoginRequest(cleanEmail, cleanPassword, sessionStore.getDeviceId()))
-            }.getOrNull()
-            if (remote != null && remote.isSuccessful) {
-                val body = remote.body()
-                if (body != null && body.mfaRequired && !body.mfaToken.isNullOrBlank()) {
-                    val detected = UserRole.fromWire(body.role ?: UserRole.detectFromEmail(cleanEmail)?.wireName ?: "counsellor")
-                    return LoginOutcome.OtpRequired(
-                        challengeId = body.mfaToken,
-                        maskedDestination = maskEmail(cleanEmail),
-                        detectedRole = detected,
-                        userDisplayName = body.displayName ?: cleanEmail.substringBefore("@"),
-                        email = cleanEmail,
-                    )
+        if (_useLiveApi.value) {
+            val api = apiService
+            if (api != null) {
+                val remote = runCatching {
+                    api.login(LoginRequest(cleanEmail, cleanPassword, sessionStore.getDeviceId()))
+                }.getOrNull()
+                if (remote != null && remote.isSuccessful) {
+                    val body = remote.body()
+                    if (body != null && body.mfaRequired && !body.mfaToken.isNullOrBlank()) {
+                        val detected = UserRole.fromWire(body.role ?: UserRole.detectFromEmail(cleanEmail)?.wireName ?: "counsellor")
+                        return LoginOutcome.OtpRequired(
+                            challengeId = body.mfaToken,
+                            maskedDestination = maskEmail(cleanEmail),
+                            detectedRole = detected,
+                            userDisplayName = body.displayName ?: cleanEmail.substringBefore("@"),
+                            email = cleanEmail,
+                        )
+                    }
                 }
             }
         }
@@ -295,9 +298,11 @@ class DefaultCrmRepository(
         val challenge = pendingChallenges[challengeId]
             ?: return LoginOutcome.Error("OTP session expired. Please sign in again.", "CHALLENGE_EXPIRED")
 
-        if (_useLiveApi.value && apiService != null) {
-            runCatching {
-                apiService.verifyMfa(OtpVerifyRequest(challengeId, code, challenge.deviceId, trustDevice))
+        if (_useLiveApi.value) {
+            apiService?.let { api ->
+                runCatching {
+                    api.verifyMfa(OtpVerifyRequest(challengeId, code, challenge.deviceId, trustDevice))
+                }
             }
         }
 
@@ -324,8 +329,8 @@ class DefaultCrmRepository(
     }
 
     override suspend fun logout() {
-        if (_useLiveApi.value && apiService != null) {
-            runCatching { apiService.logout() }
+        if (_useLiveApi.value) {
+            apiService?.let { api -> runCatching { api.logout() } }
         }
         sessionStore.clearSession()
         _currentSession.value = null
