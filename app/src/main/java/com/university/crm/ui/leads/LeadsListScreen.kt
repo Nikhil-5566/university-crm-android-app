@@ -28,12 +28,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.FilterListOff
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.PersonSearch
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -95,17 +97,23 @@ fun LeadsListScreen(
 ) {
     val leads by viewModel.filteredLeads.collectAsState()
     val role by viewModel.currentRole.collectAsState()
-    val searchQuery by viewModel.searchQuery.collectAsState()
-    val stageFilters by viewModel.stageFilters.collectAsState()
-    val categoryFilter by viewModel.categoryFilter.collectAsState()
-    val onlyNewTag by viewModel.onlyNewTag.collectAsState()
-    val attemptsFilter by viewModel.attemptsFilter.collectAsState()
-    val dayOutcomeFilter by viewModel.dayOutcomeFilter.collectAsState()
-    val showDeferred by viewModel.showDeferred.collectAsState()
+    val filterState by viewModel.filterState.collectAsState()
+    val availableSources by viewModel.availableSources.collectAsState()
+    val availableUniversities by viewModel.availableUniversities.collectAsState()
+    val availableCourses by viewModel.availableCourses.collectAsState()
+    val availableTeams by viewModel.availableTeams.collectAsState()
+    val availableCounsellors by viewModel.availableCounsellors.collectAsState()
+    val searchQuery = filterState.searchQuery
+    val stageFilters = filterState.stageFilters
+    val onlyNewTag = filterState.onlyNewTag
+    val attemptsFilter = filterState.attemptsFilter
+    val dayOutcomeFilter = filterState.dayOutcomeFilter
+    val showDeferred = filterState.showDeferred
     val uiMessage by viewModel.uiMessage.collectAsState()
     val isBusy by viewModel.isBusy.collectAsState()
 
     var showQuickIngest by remember { mutableStateOf(false) }
+    var showFilterSheet by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(uiMessage) {
@@ -115,11 +123,7 @@ fun LeadsListScreen(
         }
     }
 
-    val activeFilterCount = stageFilters.size +
-        (if (categoryFilter != null) 1 else 0) +
-        (if (onlyNewTag != TriStateFilter.ANY) 1 else 0) +
-        (if (attemptsFilter != AttemptsCountFilter.ALL) 1 else 0) +
-        (if (dayOutcomeFilter != DayCallOutcomeFilter.ALL) 1 else 0)
+    val activeFilterCount = filterState.activeCount
 
     Scaffold(
         containerColor = CrmColors.Canvas,
@@ -133,6 +137,17 @@ fun LeadsListScreen(
                     else -> "My assigned leads • Contacts masked (S1)"
                 },
                 actions = {
+                    if (role?.canAssignLeads == true) {
+                        SpringIconButton(
+                            icon = Icons.Rounded.Groups,
+                            contentDescription = "Assignment Table",
+                            onClick = onOpenMasterAssigner,
+                            size = 40.dp,
+                            iconSize = 20.dp,
+                            tint = CrmColors.Primary,
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                    }
                     if (role == UserRole.SUPER_ADMIN) {
                         SpringIconButton(
                             icon = Icons.Rounded.UploadFile,
@@ -143,7 +158,7 @@ fun LeadsListScreen(
                         )
                     }
                     if (activeFilterCount > 0) {
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         SpringIconButton(
                             icon = Icons.Rounded.FilterListOff,
                             contentDescription = "Clear Filters",
@@ -191,15 +206,49 @@ fun LeadsListScreen(
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                CrmSearchBar(
-                    query = searchQuery,
-                    onQueryChange = viewModel::updateSearchQuery,
-                    placeholder = if (role == UserRole.SUPER_ADMIN) {
-                        "Search name, LD#, course, city, phone, email…"
-                    } else {
-                        "Search name, LD#, course, university, city…"
-                    },
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CrmSearchBar(
+                        query = searchQuery,
+                        onQueryChange = viewModel::updateSearchQuery,
+                        placeholder = if (role == UserRole.SUPER_ADMIN) {
+                            "Search name, LD#, course, city, phone, email…"
+                        } else {
+                            "Search name, LD#, course, university, city…"
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (activeFilterCount > 0) CrmColors.Primary else CrmColors.SurfaceInset,
+                        border = BorderStroke(
+                            1.dp,
+                            if (activeFilterCount > 0) CrmColors.Primary else CrmColors.Border,
+                        ),
+                        modifier = Modifier.springPress(onClick = { showFilterSheet = true }),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Tune,
+                                contentDescription = "All Filters",
+                                tint = if (activeFilterCount > 0) CrmColors.OnPrimary else CrmColors.TextPrimary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                text = if (activeFilterCount > 0) "($activeFilterCount)" else "Filter",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = if (activeFilterCount > 0) CrmColors.OnPrimary else CrmColors.TextPrimary,
+                            )
+                        }
+                    }
+                }
 
                 // Tri-state Stage filter chips
                 Row(
@@ -279,15 +328,22 @@ fun LeadsListScreen(
                     }
                     Spacer(modifier = Modifier.width(4.dp))
                     LeadCategory.entries.forEach { cat ->
+                        val catState = filterState.categoryFilters[cat] ?: TriStateFilter.ANY
+                        val catPrefix = when (catState) {
+                            TriStateFilter.INCLUDE -> "+ "
+                            TriStateFilter.EXCLUDE -> "− "
+                            TriStateFilter.ANY -> ""
+                        }
                         SpringChip(
-                            label = cat.displayName,
-                            selected = categoryFilter == cat,
-                            onClick = { viewModel.toggleCategoryFilter(cat) },
-                            tone = when (cat) {
-                                LeadCategory.SUPER_HOT -> SemanticTone.DANGER
-                                LeadCategory.HOT -> SemanticTone.WARNING
-                                LeadCategory.WARM -> SemanticTone.INFO
-                                LeadCategory.COLD -> SemanticTone.NEUTRAL
+                            label = "$catPrefix${cat.displayName}",
+                            selected = catState != TriStateFilter.ANY,
+                            onClick = { viewModel.cycleCategoryFilter(cat) },
+                            tone = when {
+                                catState == TriStateFilter.EXCLUDE -> SemanticTone.DANGER
+                                cat == LeadCategory.SUPER_HOT -> SemanticTone.DANGER
+                                cat == LeadCategory.HOT -> SemanticTone.WARNING
+                                cat == LeadCategory.WARM -> SemanticTone.INFO
+                                else -> SemanticTone.NEUTRAL
                             },
                         )
                     }
@@ -373,6 +429,42 @@ fun LeadsListScreen(
                 }
             }
         }
+    }
+
+    if (showFilterSheet) {
+        LeadsFilterSheet(
+            state = filterState,
+            role = role,
+            matchedCount = leads.size,
+            availableSources = availableSources,
+            availableUniversities = availableUniversities,
+            availableCourses = availableCourses,
+            availableTeams = availableTeams,
+            availableCounsellors = availableCounsellors,
+            onCycleStage = viewModel::cycleStageFilter,
+            onCycleSubStatus = viewModel::cycleSubStatusFilter,
+            onCycleCallSubStatus = viewModel::cycleCallSubStatusFilter,
+            onSetContactGroup = viewModel::setContactGroup,
+            onCycleCategory = viewModel::cycleCategoryFilter,
+            onCycleNewTag = viewModel::cycleNewTagFilter,
+            onSetDayOutcome = viewModel::setDayOutcomeFilter,
+            onSetCallDatePreset = viewModel::setCallDatePreset,
+            onSetAttemptsPreset = viewModel::setAttemptsFilter,
+            onSetAttemptsRange = viewModel::setAttemptsRange,
+            onSetAttemptedCallsRange = viewModel::setAttemptedCallsRange,
+            onSetConnectedCallsRange = viewModel::setConnectedCallsRange,
+            onToggleSource = viewModel::toggleSource,
+            onToggleUniversity = viewModel::toggleUniversity,
+            onSetUniversityExcludeMode = viewModel::setUniversityExcludeMode,
+            onToggleCourse = viewModel::toggleCourse,
+            onToggleTeam = viewModel::toggleTeam,
+            onToggleCounsellor = viewModel::toggleCounsellor,
+            onSetSortOrder = viewModel::setSortOrder,
+            onToggleDeferred = viewModel::toggleShowDeferred,
+            onToggleOnlyEscalated = viewModel::toggleOnlyEscalated,
+            onClearAll = viewModel::clearAllFilters,
+            onDismiss = { showFilterSheet = false },
+        )
     }
 
     if (showQuickIngest) {
