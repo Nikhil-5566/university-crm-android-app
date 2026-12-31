@@ -96,11 +96,11 @@ fun FollowUpsCalendarScreen(
         }
     }
 
-    val counts = listOf(
-        followUps.count { it.status == FollowUpStatus.SCHEDULED && !it.isOverdue },
-        followUps.count { it.isOverdue || it.status == FollowUpStatus.OVERDUE },
-        followUps.count { it.status == FollowUpStatus.SCHEDULED },
-        followUps.count { it.status == FollowUpStatus.COMPLETED },
+    val counts = mapOf(
+        0 to followUps.count { it.status == FollowUpStatus.SCHEDULED && !it.isOverdue },
+        1 to followUps.count { it.isOverdue || it.status == FollowUpStatus.OVERDUE },
+        2 to followUps.count { it.status == FollowUpStatus.SCHEDULED },
+        3 to followUps.count { it.status == FollowUpStatus.COMPLETED },
     )
 
     Scaffold(

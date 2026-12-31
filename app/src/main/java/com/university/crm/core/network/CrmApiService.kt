@@ -75,7 +75,7 @@ data class ApiSettingUpdateRequest(
 )
 
 /**
- * Retrofit contract mapped 1:1 to backend `/api/v1/*` routes documented in `docs/map/01..05`.
+ * Retrofit contract mapped 1:1 to backend `/api/v1/` routes documented in `docs/map/01..05`.
  */
 interface CrmApiService {
     // Health

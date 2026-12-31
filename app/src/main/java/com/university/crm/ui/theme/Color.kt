@@ -48,8 +48,25 @@ object CrmColors {
     val TextPrimary = Color(0xFF0F172A)
     val TextSecondary = Color(0xFF475569)
     val TextTertiary = Color(0xFF64748B)
+    val TextMuted = TextTertiary
     val TextDisabled = Color(0xFF94A3B8)
     val TextOnBrand = Color(0xFFFFFFFF)
+
+    // Compatibility surface/tint aliases
+    val SurfaceSubtle = SurfaceInset
+    val PrimaryDark = PrimaryPressed
+    val PrimarySurface = PrimaryContainer
+    val PrimaryTint = PrimaryContainer
+    val AccentSurface = AccentContainer
+    val AccentTint = AccentContainer
+    val SuccessSurface = Color(0xFFECFDF5)
+    val SuccessTint = Color(0xFFECFDF5)
+    val WarningSurface = Color(0xFFFFFBEB)
+    val WarningTint = Color(0xFFFFFBEB)
+    val DangerSurface = Color(0xFFFFF1F2)
+    val DangerTint = Color(0xFFFFF1F2)
+    val InfoSurface = Color(0xFFF0F9FF)
+    val InfoTint = Color(0xFFF0F9FF)
 
     // Semantic: Success (Emerald)
     val Success = Color(0xFF059669)

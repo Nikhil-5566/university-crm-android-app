@@ -91,7 +91,7 @@ fun CourseDetailSheet(
         SpringCard(
             containerColor = CrmColors.SurfaceSubtle,
             elevation = 0.dp,
-            contentPadding = PaddingValues(14.dp),
+            contentPadding = 14.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
             FeeBreakdownRow("Registration Fee", formatCatalogInr(course.feeStructure.registrationFeeInr))

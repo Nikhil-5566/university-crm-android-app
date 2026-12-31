@@ -151,7 +151,7 @@ fun OrganizationsScreen(
             }
             itemsIndexed(entitlements, key = { _, e -> e.key }) { _, ent ->
                 SpringCard(
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                    contentPadding = 12.dp,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(

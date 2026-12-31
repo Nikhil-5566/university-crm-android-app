@@ -25,6 +25,16 @@ object CrmSpacing {
     val Xxl = 24.dp
     val Xxxl = 32.dp
 
+    // Lowercase aliases
+    val xxs = Xxs
+    val xs = Xs
+    val sm = Sm
+    val md = Md
+    val lg = Lg
+    val xl = Xl
+    val xxl = Xxl
+    val xxxl = Xxxl
+
     /** Minimum accessible touch target per Material / ui-ux-pro-max rules. */
     val MinTouchTarget = 48.dp
     val MinTouchGap = 8.dp
@@ -40,3 +50,10 @@ object CrmElevation {
     val NavBar = 10.dp
     val Modal = 14.dp
 }
+
+// PascalCase compatibility aliases on Material 3 Shapes
+val Shapes.ExtraSmall get() = extraSmall
+val Shapes.Small get() = small
+val Shapes.Medium get() = medium
+val Shapes.Large get() = large
+val Shapes.ExtraLarge get() = extraLarge

@@ -115,10 +115,10 @@ fun CatalogScreen(
     }
 
     val tabs = listOf("Programs", "Brochures", "Certificates")
-    val counts = listOf(
-        filteredUniversities.sumOf { it.courses.size },
-        allBrochures.size,
-        certUniversities.size,
+    val counts = mapOf(
+        0 to filteredUniversities.sumOf { it.courses.size },
+        1 to allBrochures.size,
+        2 to certUniversities.size,
     )
 
     Scaffold(
@@ -295,7 +295,7 @@ private fun ProgramsTabList(
                             containerColor = CrmColors.SurfaceSubtle,
                             borderColor = CrmColors.Border,
                             elevation = 0.dp,
-                            contentPadding = PaddingValues(12.dp),
+                            contentPadding = 12.dp,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 8.dp),

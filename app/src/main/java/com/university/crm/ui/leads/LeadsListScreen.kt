@@ -412,7 +412,7 @@ private fun LeadPipelineCard(
     SpringCard(
         onClick = onClick,
         elevation = CrmElevation.Card,
-        contentPadding = PaddingValues(14.dp),
+        contentPadding = 14.dp,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(

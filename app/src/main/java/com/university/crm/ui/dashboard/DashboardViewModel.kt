@@ -90,7 +90,7 @@ class DashboardViewModel(
     ) { session, role, overview, attendance, leads ->
         CoreSlice(
             sessionUser = session?.user,
-            role = role,
+            role = role ?: UserRole.COUNSELLOR,
             overview = overview,
             attendance = attendance,
             leads = leads,

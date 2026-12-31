@@ -125,11 +125,11 @@ fun ApplicationsScreen(
                 items = filterLabels,
                 selectedIndex = selectedFilter,
                 onSelect = { selectedFilter = it },
-                counts = listOf(
-                    applications.size,
-                    applications.count { it.status.stepIndex in 0..4 },
-                    applications.count { it.status.stepIndex in 5..6 },
-                    applicationStatusCount(applications, ApplicationStatus.ENROLLED),
+                counts = mapOf(
+                    0 to applications.size,
+                    1 to applications.count { it.status.stepIndex in 0..4 },
+                    2 to applications.count { it.status.stepIndex in 5..6 },
+                    3 to applicationStatusCount(applications, ApplicationStatus.ENROLLED),
                 ),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
             )
@@ -292,7 +292,7 @@ private fun ApplicationCard(
                 containerColor = CrmColors.AccentTint,
                 borderColor = CrmColors.Accent.copy(alpha = 0.25f),
                 elevation = 0.dp,
-                contentPadding = PaddingValues(12.dp),
+                contentPadding = 12.dp,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(

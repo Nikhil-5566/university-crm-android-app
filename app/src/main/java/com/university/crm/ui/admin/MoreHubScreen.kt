@@ -263,7 +263,7 @@ private fun HubTileCard(
     SpringCard(
         onClick = onClick,
         containerColor = if (tile.allowed) CrmColors.Surface else CrmColors.SurfaceSubtle,
-        contentPadding = PaddingValues(12.dp),
+        contentPadding = 12.dp,
         modifier = modifier,
     ) {
         Row(

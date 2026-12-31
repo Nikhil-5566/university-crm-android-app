@@ -111,11 +111,11 @@ fun DocumentsScreen(
                 items = listOf("All", "Pending", "Verified", "Rejected"),
                 selectedIndex = filterIdx,
                 onSelect = { filterIdx = it },
-                counts = listOf(
-                    docs.size,
-                    documentStatusCount(docs, DocumentStatus.PENDING),
-                    documentStatusCount(docs, DocumentStatus.VERIFIED),
-                    documentStatusCount(docs, DocumentStatus.REJECTED),
+                counts = mapOf(
+                    0 to docs.size,
+                    1 to documentStatusCount(docs, DocumentStatus.PENDING),
+                    2 to documentStatusCount(docs, DocumentStatus.VERIFIED),
+                    3 to documentStatusCount(docs, DocumentStatus.REJECTED),
                 ),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
             )
