@@ -344,7 +344,7 @@ fun AnalyticsScreen(
                             0 -> CounsellorMonitorTab(
                                 rows = filteredRows,
                                 totalRevenue = overview.totalRevenueInr * rangeMultiplier,
-                                admissions = overview.totalAdmissions * rangeMultiplier,
+                                admissions = overview.admissionsClosedWeek * rangeMultiplier,
                                 rangeMultiplier = rangeMultiplier,
                                 chartProgress = chartProgress,
                             )
@@ -362,7 +362,7 @@ fun AnalyticsScreen(
                             3 -> PipelineAndFunnelTab(
                                 totalLeads = overview.totalLeads,
                                 connectedCalls = filteredRows.sumOf { it.connectedToday } * rangeMultiplier,
-                                admissions = overview.totalAdmissions * rangeMultiplier,
+                                admissions = overview.admissionsClosedWeek * rangeMultiplier,
                                 totalRevenue = overview.totalRevenueInr * rangeMultiplier,
                                 series = series,
                                 funnel = funnel,
@@ -371,7 +371,7 @@ fun AnalyticsScreen(
                             else -> RevenueAndHeatmapTab(
                                 rows = filteredRows,
                                 totalRevenue = overview.totalRevenueInr * rangeMultiplier,
-                                admissions = (overview.totalAdmissions * rangeMultiplier).coerceAtLeast(1),
+                                admissions = (overview.admissionsClosedWeek * rangeMultiplier).coerceAtLeast(1),
                                 series = series,
                                 chartProgress = chartProgress,
                             )
