@@ -1,5 +1,6 @@
 package com.university.crm.ui.theme
 
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -31,7 +32,10 @@ object CrmTheme {
 fun UniversityCrmTheme(
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalCrmColors provides CrmColors) {
+    CompositionLocalProvider(
+        LocalCrmColors provides CrmColors,
+        LocalTextStyle provides CrmTypography.bodyMedium,
+    ) {
         MaterialTheme(
             colorScheme = CrmLightColorScheme,
             typography = CrmTypography,

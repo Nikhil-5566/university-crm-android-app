@@ -105,7 +105,7 @@ fun CallsScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 120.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 148.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 // Provider status & target progress

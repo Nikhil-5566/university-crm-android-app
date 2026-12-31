@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -66,6 +67,7 @@ import com.university.crm.ui.components.SpringTopBar
 import com.university.crm.ui.components.StaggeredSpringItem
 import com.university.crm.ui.components.StatusBadge
 import com.university.crm.ui.theme.CrmColors
+import com.university.crm.ui.theme.CrmSpacing
 import com.university.crm.ui.theme.SemanticTone
 
 private data class HubTile(
@@ -158,8 +160,14 @@ fun MoreHubScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding),
-            contentPadding = PaddingValues(16.dp),
+                .padding(padding)
+                .navigationBarsPadding(),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = 16.dp,
+                bottom = CrmSpacing.BottomNavHeight + 64.dp,
+            ),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item {
