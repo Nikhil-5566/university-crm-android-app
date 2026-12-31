@@ -144,6 +144,8 @@ class LeadsViewModel(
     val teams: StateFlow<List<TeamInfo>> = repository.teams
     val users: StateFlow<List<UserProfile>> = repository.users
     val calls: StateFlow<List<CallRecord>> = repository.calls
+    val savedFeePitches = repository.savedFeePitches
+    val followUps = repository.followUps
 
     private val _filterState = MutableStateFlow(LeadsFilterState())
     val filterState: StateFlow<LeadsFilterState> = _filterState.asStateFlow()

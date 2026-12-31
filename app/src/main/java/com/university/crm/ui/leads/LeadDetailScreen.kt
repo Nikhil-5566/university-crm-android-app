@@ -21,18 +21,26 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BookmarkAdded
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LowPriority
+import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.NoteAdd
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -52,24 +60,35 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.university.crm.core.model.FollowUpItem
 import com.university.crm.core.model.LeadCategory
 import com.university.crm.core.model.LeadDto
 import com.university.crm.core.model.PipelineStage
+import com.university.crm.core.model.SavedFeePitch
 import com.university.crm.ui.components.AvatarBadge
 import com.university.crm.ui.components.EmptyState
 import com.university.crm.ui.components.SpringButton
 import com.university.crm.ui.components.SpringCard
 import com.university.crm.ui.components.SpringChip
 import com.university.crm.ui.components.SpringOutlinedButton
+import com.university.crm.ui.components.SpringSheet
 import com.university.crm.ui.components.SpringTopBar
 import com.university.crm.ui.components.StaggeredSpringItem
 import com.university.crm.ui.components.StatusBadge
 import com.university.crm.ui.theme.CrmColors
+import com.university.crm.ui.theme.CrmElevation
 import com.university.crm.ui.theme.CrmMotion
+import com.university.crm.ui.theme.CrmShapes
 import com.university.crm.ui.theme.SemanticTone
 import com.university.crm.ui.theme.springPress
 
@@ -95,11 +114,15 @@ fun LeadDetailScreen(
     val timeline by viewModel.selectedTimeline.collectAsState()
     val eligibility by viewModel.selectedEligibility.collectAsState()
     val ledger by viewModel.assignmentLedger.collectAsState()
+    val allFeePitches by viewModel.savedFeePitches.collectAsState()
+    val allFollowUps by viewModel.followUps.collectAsState()
     val uiMessage by viewModel.uiMessage.collectAsState()
     val isBusy by viewModel.isBusy.collectAsState()
 
     val dto = leads.firstOrNull { it.summary.id == leadId }
     var showTransitionSheet by remember { mutableStateOf(false) }
+    var showSavedFeesSheet by remember { mutableStateOf(false) }
+    var showFollowUpsSheet by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(leadId) {
@@ -150,14 +173,23 @@ fun LeadDetailScreen(
         val leadLedger = remember(ledger, s.leadNumber) {
             ledger.filter { it.leadNumber == s.leadNumber }.take(3)
         }
+        val leadFeePitches = remember(allFeePitches, s.id) {
+            allFeePitches.filter { it.leadId == s.id }
+        }
+        val leadFollowUps = remember(allFollowUps, s.id) {
+            allFollowUps.filter { it.leadId == s.id }
+        }
 
-        LazyColumn(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 36.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 16.dp, end = 64.dp, top = 12.dp, bottom = 44.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
             // Hero overview card
             item {
                 StaggeredSpringItem(index = 0) {
@@ -225,6 +257,54 @@ fun LeadDetailScreen(
                                 }
                             }
                         }
+                    }
+                }
+            }
+
+            // Full Lead Info Tiles Grid (Course, University, Source, Assigned Counsellor, Assigned Date & Time IST)
+            item {
+                StaggeredSpringItem(index = 1) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            LeadInfoTile(
+                                icon = Icons.Rounded.MenuBook,
+                                label = "Course",
+                                value = s.courseName.ifBlank { "Not sure, need guidance" },
+                                modifier = Modifier.weight(1f),
+                            )
+                            LeadInfoTile(
+                                icon = Icons.Rounded.School,
+                                label = "University",
+                                value = s.universityName.ifBlank { "Not Assigned" },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            LeadInfoTile(
+                                icon = Icons.Rounded.Groups,
+                                label = "Source",
+                                value = s.sourceName.ifBlank { "Direct" },
+                                modifier = Modifier.weight(1f),
+                            )
+                            LeadInfoTile(
+                                icon = Icons.Rounded.Person,
+                                label = "Assigned Counsellor",
+                                value = s.assignedCounsellorName ?: "Unassigned",
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        LeadInfoTile(
+                            icon = Icons.Rounded.Schedule,
+                            label = "Assigned Date & Time (IST)",
+                            value = s.createdAt.ifBlank { "—" } + if (!s.assignedTeamName.isNullOrBlank()) " • ${s.assignedTeamName}" else "",
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                 }
             }
@@ -587,6 +667,60 @@ fun LeadDetailScreen(
                 }
             }
         }
+
+            // Curved Floating Side Action Tabs (Calculate Fee / Saved Fees / Follow Ups — Web Parity)
+            Column(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.End,
+            ) {
+                CurvedSideActionTab(
+                    icon = Icons.Rounded.Calculate,
+                    label = "Calculate\nFee",
+                    gradientColors = listOf(Color(0xFF6366F1), Color(0xFF4F46E5)),
+                    onClick = onOpenEmiCalculator,
+                )
+                CurvedSideActionTab(
+                    icon = Icons.Rounded.BookmarkAdded,
+                    label = if (leadFeePitches.isNotEmpty()) "Saved\nFees (${leadFeePitches.size})" else "Saved\nFees",
+                    gradientColors = listOf(Color(0xFF059669), Color(0xFF10B981)),
+                    onClick = { showSavedFeesSheet = true },
+                )
+                CurvedSideActionTab(
+                    icon = Icons.Rounded.EventAvailable,
+                    label = if (leadFollowUps.isNotEmpty()) "Follow\nUps (${leadFollowUps.size})" else "Follow\nUps",
+                    gradientColors = listOf(Color(0xFF9333EA), Color(0xFFA855F7)),
+                    onClick = { showFollowUpsSheet = true },
+                )
+            }
+        }
+    }
+
+    if (showSavedFeesSheet && dto != null) {
+        val leadFeePitches = allFeePitches.filter { it.leadId == dto.summary.id }
+        SavedFeesSheet(
+            studentName = dto.summary.studentName,
+            pitches = leadFeePitches,
+            onCalculateNew = {
+                showSavedFeesSheet = false
+                onOpenEmiCalculator()
+            },
+            onDismiss = { showSavedFeesSheet = false },
+        )
+    }
+
+    if (showFollowUpsSheet && dto != null) {
+        val leadFollowUps = allFollowUps.filter { it.leadId == dto.summary.id }
+        LeadFollowUpsSheet(
+            studentName = dto.summary.studentName,
+            followUps = leadFollowUps,
+            onOpenCalendar = {
+                showFollowUpsSheet = false
+                onOpenFollowUps()
+            },
+            onDismiss = { showFollowUpsSheet = false },
+        )
     }
 
     if (showTransitionSheet && dto != null) {
@@ -606,6 +740,237 @@ fun LeadDetailScreen(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun LeadInfoTile(
+    icon: ImageVector,
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        color = CrmColors.Surface,
+        border = BorderStroke(1.dp, CrmColors.BorderSubtle),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = CrmColors.TextTertiary,
+                    modifier = Modifier.size(14.dp),
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = CrmColors.TextTertiary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = CrmColors.TextPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CurvedSideActionTab(
+    icon: ImageVector,
+    label: String,
+    gradientColors: List<Color>,
+    onClick: () -> Unit,
+) {
+    val tabShape = RoundedCornerShape(topStart = 42.dp, bottomStart = 42.dp, topEnd = 0.dp, bottomEnd = 0.dp)
+    Box(
+        modifier = Modifier
+            .width(56.dp)
+            .shadow(
+                elevation = CrmElevation.Floating,
+                shape = tabShape,
+                ambientColor = gradientColors.first().copy(alpha = 0.3f),
+                spotColor = gradientColors.last().copy(alpha = 0.35f),
+            )
+            .clip(tabShape)
+            .background(Brush.verticalGradient(gradientColors))
+            .springPress(pressedScale = 0.91f, onClick = onClick)
+            .padding(start = 10.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label.replace("\n", " "),
+                tint = Color.White,
+                modifier = Modifier.size(19.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 9.5.sp,
+                    lineHeight = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                ),
+                color = Color.White,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SavedFeesSheet(
+    studentName: String,
+    pitches: List<SavedFeePitch>,
+    onCalculateNew: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    SpringSheet(
+        onDismissRequest = onDismiss,
+        title = "Saved Fee Pitches",
+        subtitle = "$studentName • ${pitches.size} saved calculation(s)",
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (pitches.isEmpty()) {
+                EmptyState(
+                    title = "No saved fee pitches yet",
+                    subtitle = "Calculate a university fee + EMI plan and save it directly for this lead.",
+                    icon = Icons.Rounded.Calculate,
+                    tone = SemanticTone.SUCCESS,
+                    actionLabel = "Calculate Fee Now",
+                    onActionClick = onCalculateNew,
+                )
+            } else {
+                pitches.forEach { pitch ->
+                    SpringCard(contentPadding = 12.dp) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "${pitch.universityName} • ${pitch.courseName}",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = CrmColors.TextPrimary,
+                                    modifier = Modifier.weight(1f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                StatusBadge(label = pitch.paymentTerm, tone = SemanticTone.SUCCESS)
+                            }
+                            Text(
+                                text = "Base ₹${pitch.baseFeeInr} • Cashback ₹${pitch.cashbackInr} • Net ₹${pitch.netPayableInr}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = CrmColors.TextSecondary,
+                            )
+                            if (pitch.emiEnabled && pitch.emiMonthlyInr != null) {
+                                Text(
+                                    text = "EMI: ₹${pitch.emiMonthlyInr}/mo × ${pitch.emiTenureMonths ?: 12}m (${pitch.emiPartnerName ?: "Partner"})",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = CrmColors.Primary,
+                                )
+                            }
+                        }
+                    }
+                }
+                SpringButton(
+                    text = "Calculate New Fee Pitch",
+                    onClick = onCalculateNew,
+                    leadingIcon = Icons.Rounded.Calculate,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LeadFollowUpsSheet(
+    studentName: String,
+    followUps: List<FollowUpItem>,
+    onOpenCalendar: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    SpringSheet(
+        onDismissRequest = onDismiss,
+        title = "Lead Follow-Ups",
+        subtitle = "$studentName • ${followUps.size} scheduled / logged",
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (followUps.isEmpty()) {
+                EmptyState(
+                    title = "No follow-ups scheduled",
+                    subtitle = "Schedule a reminder or callback so this lead never slips.",
+                    icon = Icons.Rounded.EventAvailable,
+                    tone = SemanticTone.ACCENT,
+                    actionLabel = "Open Follow-Ups Calendar",
+                    onActionClick = onOpenCalendar,
+                )
+            } else {
+                followUps.forEach { fu ->
+                    SpringCard(contentPadding = 12.dp) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = fu.istTimeLabel,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = CrmColors.TextPrimary,
+                                )
+                                StatusBadge(
+                                    label = if (fu.isOverdue) "OVERDUE" else fu.status.name,
+                                    tone = if (fu.isOverdue) SemanticTone.DANGER else SemanticTone.INFO,
+                                )
+                            }
+                            Text(
+                                text = fu.notes,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = CrmColors.TextSecondary,
+                            )
+                        }
+                    }
+                }
+                SpringButton(
+                    text = "Open Full Follow-Ups Calendar",
+                    onClick = onOpenCalendar,
+                    leadingIcon = Icons.Rounded.Event,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+        }
     }
 }
 
