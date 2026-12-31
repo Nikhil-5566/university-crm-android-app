@@ -128,7 +128,7 @@ fun MoreHubScreen(
             title = "Insights & Attendance",
             tiles = listOf(
                 HubTile("attendance", "Attendance", Icons.Rounded.Fingerprint, SemanticTone.SUCCESS, true),
-                HubTile("analytics", "Analytics", Icons.Rounded.Assessment, SemanticTone.PRIMARY, true),
+                HubTile("analytics", "Reports & Analytics", Icons.Rounded.Assessment, SemanticTone.PRIMARY, true),
                 HubTile("benchmarks", "Benchmarks", Icons.Rounded.TrackChanges, SemanticTone.ACCENT, true),
                 HubTile("exports", "Exports", Icons.Rounded.Download, SemanticTone.WARNING, role.canExportLeads),
             ),
