@@ -286,7 +286,7 @@ fun SpringBottomNavBar(
             )
             val centerYOffset by animateDpAsState(
                 targetValue = if (isCenterSelected) (-18).dp else (-14).dp,
-                animationSpec = CrmMotion.BouncySpring,
+                animationSpec = CrmMotion.bouncySpec(),
                 label = "centerFabOffset",
             )
             val interactionSource = remember { MutableInteractionSource() }
