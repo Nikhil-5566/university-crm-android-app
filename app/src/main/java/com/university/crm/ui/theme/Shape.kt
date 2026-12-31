@@ -25,15 +25,15 @@ object CrmSpacing {
     val Xxl = 24.dp
     val Xxxl = 32.dp
 
-    // Lowercase aliases
-    val xxs = Xxs
-    val xs = Xs
-    val sm = Sm
-    val md = Md
-    val lg = Lg
-    val xl = Xl
-    val xxl = Xxl
-    val xxxl = Xxxl
+    // Lowercase aliases (distinct @JvmName to avoid JVM getter clash with PascalCase)
+    @get:JvmName("getXxsDp") val xxs = Xxs
+    @get:JvmName("getXsDp") val xs = Xs
+    @get:JvmName("getSmDp") val sm = Sm
+    @get:JvmName("getMdDp") val md = Md
+    @get:JvmName("getLgDp") val lg = Lg
+    @get:JvmName("getXlDp") val xl = Xl
+    @get:JvmName("getXxlDp") val xxl = Xxl
+    @get:JvmName("getXxxlDp") val xxxl = Xxxl
 
     /** Minimum accessible touch target per Material / ui-ux-pro-max rules. */
     val MinTouchTarget = 48.dp
