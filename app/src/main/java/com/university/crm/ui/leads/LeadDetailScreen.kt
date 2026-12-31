@@ -7,9 +7,11 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -187,7 +189,7 @@ fun LeadDetailScreen(
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 64.dp, top = 12.dp, bottom = 44.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 44.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
             // Hero overview card
@@ -261,42 +263,86 @@ fun LeadDetailScreen(
                 }
             }
 
-            // Full Lead Info Tiles Grid (Course, University, Source, Assigned Counsellor, Assigned Date & Time IST)
+            // 3 Vibrant Action Tiles (Calculate Fee / Saved Fees / Follow Ups — full width, zero dead space)
             item {
                 StaggeredSpringItem(index = 1) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        GradientActionTile(
+                            icon = Icons.Rounded.Calculate,
+                            label = "Calculate Fee",
+                            gradientColors = listOf(Color(0xFF6366F1), Color(0xFF4F46E5)),
+                            onClick = onOpenEmiCalculator,
+                            modifier = Modifier.weight(1f),
+                        )
+                        GradientActionTile(
+                            icon = Icons.Rounded.BookmarkAdded,
+                            label = if (leadFeePitches.isNotEmpty()) "Saved Fees (${leadFeePitches.size})" else "Saved Fees",
+                            gradientColors = listOf(Color(0xFF059669), Color(0xFF10B981)),
+                            onClick = { showSavedFeesSheet = true },
+                            modifier = Modifier.weight(1f),
+                        )
+                        GradientActionTile(
+                            icon = Icons.Rounded.EventAvailable,
+                            label = if (leadFollowUps.isNotEmpty()) "Follow Ups (${leadFollowUps.size})" else "Follow Ups",
+                            gradientColors = listOf(Color(0xFF9333EA), Color(0xFFA855F7)),
+                            onClick = { showFollowUpsSheet = true },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+
+            // Full Lead Info Tiles Grid (equal-height Course/University & Source/Counsellor)
+            item {
+                StaggeredSpringItem(index = 2) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(IntrinsicSize.Min),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             LeadInfoTile(
                                 icon = Icons.Rounded.MenuBook,
                                 label = "Course",
                                 value = s.courseName.ifBlank { "Not sure, need guidance" },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
                             )
                             LeadInfoTile(
                                 icon = Icons.Rounded.School,
                                 label = "University",
                                 value = s.universityName.ifBlank { "Not Assigned" },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
                             )
                         }
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(IntrinsicSize.Min),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             LeadInfoTile(
                                 icon = Icons.Rounded.Groups,
                                 label = "Source",
                                 value = s.sourceName.ifBlank { "Direct" },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
                             )
                             LeadInfoTile(
                                 icon = Icons.Rounded.Person,
                                 label = "Assigned Counsellor",
                                 value = s.assignedCounsellorName ?: "Unassigned",
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
                             )
                         }
                         LeadInfoTile(
@@ -414,7 +460,7 @@ fun LeadDetailScreen(
                 }
             }
 
-            // Status Transition + Defer Controls
+            // Primary Controls: Update Stage + Call (defer is automatic on lead updates)
             item {
                 StaggeredSpringItem(index = 3) {
                     Row(
@@ -425,13 +471,13 @@ fun LeadDetailScreen(
                             text = if (s.status.isReopenable) "Reopen / Transition" else "Update Stage",
                             onClick = { showTransitionSheet = true },
                             leadingIcon = Icons.Rounded.SwapHoriz,
-                            modifier = Modifier.weight(1.5f),
+                            modifier = Modifier.weight(1.4f),
                         )
-                        SpringOutlinedButton(
-                            text = if (s.isDeferred) "Deferred" else "Defer",
-                            onClick = { viewModel.deferLead(s.id) },
-                            enabled = !s.isDeferred,
-                            leadingIcon = Icons.Rounded.LowPriority,
+                        SpringButton(
+                            text = "Call",
+                            onClick = { viewModel.initiateCall(s.id, onCallStarted) },
+                            leadingIcon = Icons.Rounded.Call,
+                            containerColor = CrmColors.Success,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -667,33 +713,6 @@ fun LeadDetailScreen(
                 }
             }
         }
-
-            // Curved Floating Side Action Tabs (Calculate Fee / Saved Fees / Follow Ups — Web Parity)
-            Column(
-                modifier = Modifier
-                    .align(Alignment.CenterEnd),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                horizontalAlignment = Alignment.End,
-            ) {
-                CurvedSideActionTab(
-                    icon = Icons.Rounded.Calculate,
-                    label = "Calculate\nFee",
-                    gradientColors = listOf(Color(0xFF6366F1), Color(0xFF4F46E5)),
-                    onClick = onOpenEmiCalculator,
-                )
-                CurvedSideActionTab(
-                    icon = Icons.Rounded.BookmarkAdded,
-                    label = if (leadFeePitches.isNotEmpty()) "Saved\nFees (${leadFeePitches.size})" else "Saved\nFees",
-                    gradientColors = listOf(Color(0xFF059669), Color(0xFF10B981)),
-                    onClick = { showSavedFeesSheet = true },
-                )
-                CurvedSideActionTab(
-                    icon = Icons.Rounded.EventAvailable,
-                    label = if (leadFollowUps.isNotEmpty()) "Follow\nUps (${leadFollowUps.size})" else "Follow\nUps",
-                    gradientColors = listOf(Color(0xFF9333EA), Color(0xFFA855F7)),
-                    onClick = { showFollowUpsSheet = true },
-                )
-            }
         }
     }
 
@@ -790,48 +809,49 @@ private fun LeadInfoTile(
 }
 
 @Composable
-private fun CurvedSideActionTab(
+private fun GradientActionTile(
     icon: ImageVector,
     label: String,
     gradientColors: List<Color>,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val tabShape = RoundedCornerShape(topStart = 42.dp, bottomStart = 42.dp, topEnd = 0.dp, bottomEnd = 0.dp)
+    val tileShape = RoundedCornerShape(16.dp)
     Box(
-        modifier = Modifier
-            .width(56.dp)
+        modifier = modifier
             .shadow(
-                elevation = CrmElevation.Floating,
-                shape = tabShape,
-                ambientColor = gradientColors.first().copy(alpha = 0.3f),
-                spotColor = gradientColors.last().copy(alpha = 0.35f),
+                elevation = 4.dp,
+                shape = tileShape,
+                ambientColor = gradientColors.first().copy(alpha = 0.25f),
+                spotColor = gradientColors.last().copy(alpha = 0.3f),
             )
-            .clip(tabShape)
-            .background(Brush.verticalGradient(gradientColors))
-            .springPress(pressedScale = 0.91f, onClick = onClick)
-            .padding(start = 10.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
+            .clip(tileShape)
+            .background(Brush.horizontalGradient(gradientColors))
+            .springPress(pressedScale = 0.94f, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = label.replace("\n", " "),
+                contentDescription = label,
                 tint = Color.White,
-                modifier = Modifier.size(19.dp),
+                modifier = Modifier.size(20.dp),
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 9.5.sp,
-                    lineHeight = 11.sp,
                     fontWeight = FontWeight.SemiBold,
+                    fontSize = 11.sp,
                 ),
                 color = Color.White,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
