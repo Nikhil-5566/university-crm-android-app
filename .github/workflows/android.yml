@@ -40,13 +40,20 @@ jobs:
           set -o pipefail
           gradle :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee gradle-build.log
 
-      - name: Emit compiler diagnostics on failure
+      - name: Publish diagnostics on failure
         if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cat gradle-test.log gradle-build.log 2>/dev/null | grep -E "^(e: |FAILURE:|Caused by:|> Task .* FAILED)" | head -n 60 | while IFS= read -r line; do
-            echo "::error::${line}"
-          done
-          tail -n 30 gradle-test.log gradle-build.log 2>/dev/null || true
+          cat gradle-test.log gradle-build.log 2>/dev/null | grep -E "^(e: |FAILURE:|Caused by:|> Task .* FAILED)" > ci-errors.txt || true
+          echo "--- TAIL ---" >> ci-errors.txt
+          tail -n 60 gradle-test.log gradle-build.log 2>/dev/null >> ci-errors.txt || true
+          cat ci-errors.txt
+          if gh release view ci-log >/dev/null 2>&1; then
+            gh release edit ci-log --notes-file ci-errors.txt --prerelease
+          else
+            gh release create ci-log --title "CI Diagnostics" --notes-file ci-errors.txt --prerelease
+          fi
 
       - name: Prepare APK filename
         run: cp app/build/outputs/apk/debug/app-debug.apk university-crm-debug.apk
@@ -64,6 +71,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          gh release delete ci-log --yes --cleanup-tag >/dev/null 2>&1 || true
           if gh release view latest >/dev/null 2>&1; then
             gh release upload latest university-crm-debug.apk --clobber
             gh release edit latest --title "Latest Debug APK" --notes "One-click direct APK download built from commit ${GITHUB_SHA::7}."
