@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Strictly Light Mode — Never DayNight -->
+    <style name="Theme.UniversityCRM" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/crm_primary</item>
+        <item name="android:colorPrimaryDark">@color/crm_canvas</item>
+        <item name="android:colorAccent">@color/crm_primary</item>
+        <item name="android:windowBackground">@color/crm_canvas</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+
+    <style name="Theme.UniversityCRM.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/crm_canvas</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.UniversityCRM</item>
+    </style>
+</resources>

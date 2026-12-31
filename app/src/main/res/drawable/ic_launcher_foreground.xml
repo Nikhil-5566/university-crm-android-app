@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Graduation cap representing University CRM -->
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M54,30L22,45L54,60L86,45L54,30Z" />
+    <path
+        android:fillColor="#1D4ED8"
+        android:pathData="M34,53.5L34,66C34,71.5 43,76 54,76C65,76 74,71.5 74,66L74,53.5L54,63L34,53.5Z" />
+    <path
+        android:fillColor="#0EA5E9"
+        android:pathData="M80,48L80,68C80,69.66 81.34,71 83,71C84.66,71 86,69.66 86,68L86,45L80,48Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,42a3.5,3.5 0 1,0 0,7a3.5,3.5 0 1,0 0,-7z" />
+</vector>
